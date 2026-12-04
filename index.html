@@ -207,7 +207,7 @@ function telaPergunta(){
   var h='<div class="card"><div class="qtop"><span>Pergunta '+(n+1)+' de '+tot+'</span><span>'+resp+' respondidas</span></div><div class="prog"><i style="width:'+Math.round(resp/tot*100)+'%"></i></div>'+
     '<div class="dots" id="dots">'+b.q.map(function(q,i){ var v=S.R[i]; return '<button class="dot'+(i===n?' cur':(v==="N/A"?' na':(v!=null?' f':'')))+'" data-i="'+i+'">'+(i+1)+'</button>'; }).join("")+'</div></div>'+
     '<div class="card"><div class="qt">'+esc(b.q[n])+'</div><div class="notas">'+NOTAS.map(function(v){ return '<button class="nt'+(v==="N/A"?' na':'')+(S.R[n]===v?' sel':'')+'" data-v="'+v+'">'+v+'</button>'; }).join("")+'</div>'+
-    '<label class="lb" for="jus">Justificativa / evidência'+(S.R[n]==="N/A"?' <span style="color:var(--red)">(obrigatória para N/A)</span>':'')+'</label><textarea id="jus" placeholder="Ex.: ata de reunião de 12/03, relatório do 1º bimestre…">'+esc(S.J[n]||"")+'</textarea></div>'+
+    '<label class="lb" for="jus">Justificativa / evidência'+''+'</label><textarea id="jus" placeholder="Ex.: ata de reunião de 12/03, relatório do 1º bimestre…">'+esc(S.J[n]||"")+'</textarea></div>'+
     (b.help?'<details class="card mut" style="font-size:13px"><summary style="font-weight:700;color:var(--pri);cursor:pointer">Evidências e orientação do bloco</summary><p style="white-space:pre-line;margin:8px 0 0">'+esc(b.help)+'</p></details>':'');
   $("view").innerHTML=h;
   var cur=document.querySelector(".dot.cur"); if(cur) cur.scrollIntoView({inline:"center",block:"nearest"});
@@ -216,7 +216,6 @@ function telaPergunta(){
     S.R[n]=x.dataset.v; salvaR();
     Array.prototype.forEach.call(document.querySelectorAll(".nt"),function(y){ y.classList.toggle("sel",y===x); });
     var d=document.querySelector('.dot[data-i="'+n+'"]'); if(d){ d.classList.toggle("na",x.dataset.v==="N/A"); }
-    if(x.dataset.v==="N/A" && !(S.J[n]||"").trim()){ toast("Para N/A, escreva a justificativa"); $("jus").focus(); }
     document.querySelector(".qtop span:last-child").textContent=Object.keys(S.R).length+" respondidas";
   };});
   $("jus").oninput=function(){ S.J[n]=this.value; salvaR(); };
@@ -224,7 +223,6 @@ function telaPergunta(){
   $("fAnt").onclick=function(){ if(S.pos>0){ S.pos--; salvaR(); go(telaPergunta); } };
   $("fProx").onclick=function(){
     if(S.R[n]==null){ toast("Escolha uma nota para continuar"); return; }
-    if(S.R[n]==="N/A" && !(S.J[n]||"").trim()){ toast("Para N/A, escreva a justificativa"); $("jus").focus(); return; }
     if(n<tot-1){ S.pos++; salvaR(); go(telaPergunta); } else { salvaR(); go(telaRevisao); }
   };
 }
@@ -235,7 +233,7 @@ function fmt(n){ return n==null?"–":String(n).replace(".",","); }
 function telaRevisao(){
   tela="rev"; var b=B(), e=S.esc, c=calc();
   top("Revisão", e.nome, function(){ go(telaPergunta); });
-  var falta=b.q.map(function(q,i){ return (S.R[i]==null || (S.R[i]==="N/A" && !(S.J[i]||"").trim())) ? i : -1; }).filter(function(i){ return i>=0; });
+  var falta=b.q.map(function(q,i){ return S.R[i]==null ? i : -1; }).filter(function(i){ return i>=0; });
   var h='<div class="card" style="text-align:center"><div class="mut">Nota do módulo</div><div class="big">'+fmt(c.nota)+'</div><div class="mut">'+c.aplic+' aplicáveis · '+c.na+' N/A · média sem contar N/A</div></div>';
   if(falta.length) h+='<div class="card" style="background:#fde8e8;color:var(--red);font-weight:600;font-size:14px">Faltam '+falta.length+' pergunta(s). Toque nelas abaixo para completar.</div>';
   h+='<div class="card"><div class="h2" style="font-size:16px">Respostas</div>'+b.q.map(function(q,i){ var v=S.R[i], bad=falta.indexOf(i)>=0; return '<button class="rv" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+esc(q)+'</span><em class="'+(bad?'x':(v==="N/A"?'n':''))+'">'+(v==null?'?':esc(v))+'</em></button>'; }).join("")+'</div>';
